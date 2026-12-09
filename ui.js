@@ -4,7 +4,7 @@
   const G = window.SnakesGame;
   const $ = (id) => document.getElementById(id);
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-  const BUILD_VERSION = '1.2';
+  const BUILD_VERSION = '1.3';
   const CELL = 100 / G.SIZE;
 
   let mode = null;          // 'host' | 'guest' | 'local'
@@ -285,12 +285,6 @@
       } else if (e.type === 'no-move') {
         toast('لازم توصل 100 بالظبط — يبقى مكانك 🙂');
         await sleep(500);
-      } else if (e.type === 'bonus-used') {
-        toast('6 تاني — الدور عدّى 🎲');
-        await sleep(450);
-      } else if (e.type === 'extra') {
-        toast('🎲 6 — رمية كمان لنفس اللاعب');
-        await sleep(400);
       } else if (e.type === 'win') {
         showWin(e.player);
       }

@@ -24,8 +24,6 @@
       dice: null,
       rolled: false,
       winner: null,
-      sixes: 0,
-      bonus: false,
       lastEvent: null
     };
   }
@@ -34,7 +32,7 @@
     return {
       players: s.players.map(function (p) { return { pos: p.pos }; }),
       turn: s.turn, dice: s.dice, rolled: s.rolled, winner: s.winner,
-      sixes: s.sixes || 0, bonus: !!s.bonus, lastEvent: s.lastEvent || null
+      lastEvent: s.lastEvent || null
     };
   }
 
@@ -75,26 +73,10 @@
       }
     }
 
-    // رمية كمان واحدة بس في الدور: 6 بيدي رمية زيادة، لكن لو الرمية الزيادة
-    // طلع فيها 6 كمان مفيش رمية تالتة — الدور بيفوت للي بعده.
-    // و6 مش قادرة تتحرك (تعدية 100) = مفيش رمية كمان أصلاً.
-    const moved = events.some(function (e) { return e.type === 'move'; });
-    const extra = d === 6 && moved && s.winner == null && !s.bonus;
-    if (extra) {
-      s.bonus = true;
-      s.sixes = (s.sixes || 0) + 1;
-      events.push({ type: 'extra', player: p });
-    } else {
-      // لو الرمية الزيادة نفسها 6: مفيش رمية تالتة، وبنقولها للاعب
-      if (d === 6 && moved && s.bonus && s.winner == null) {
-        events.push({ type: 'bonus-used', player: p });
-      }
-      s.bonus = false;
-      s.sixes = 0;
-    }
+    // مفيش رمية زيادة خالص: أي رقم — حتى 6 — رمية واحدة، وبعدها الدور بيفوت.
+    if (s.winner == null) s.turn = 1 - p;
     s.rolled = false;
     s.dice = null;
-    if (!extra && s.winner == null) s.turn = 1 - p;
     s.lastEvent = events[events.length - 1];
     return { state: s, events: events };
   }

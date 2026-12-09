@@ -37,8 +37,8 @@ ok('snake event', r.events.some(e => e.type === 'snake' && e.from === 16 && e.to
 s = G.createGame(); s.players[0].pos = 22;
 r = G.playTurn(s, 6);
 ok('ladder 28->84', r.state.players[0].pos === 84, r.state.players[0].pos);
-ok('a six keeps the turn', r.state.turn === 0);
-ok('extra event on six', r.events.some(e => e.type === 'extra'));
+ok('a six passes the turn like any number', r.state.turn === 1, r.state.turn);
+ok('no extra event on a six', !r.events.some(e => e.type === 'extra'));
 
 s = G.createGame(); s.players[0].pos = 98;
 r = G.playTurn(s, 4);
@@ -60,36 +60,18 @@ ok('no play after a win', r.events[0].type === 'invalid');
 
 s = G.createGame();
 r = G.playTurn(s, 6);
-ok('six keeps turn (1)', r.state.turn === 0);
-ok('bonus roll is flagged', r.state.bonus === true);
+ok('a six moves and passes the turn', r.state.turn === 1 && r.state.players[0].pos === 6, r.state.turn);
 r = G.playTurn(r.state, 6);
-ok('a second six passes the turn', r.state.turn === 1, r.state.turn);
-ok('no extra event on the second six', !r.events.some(e => e.type === 'extra'));
-ok('bonus flag cleared after the pass', r.state.bonus === false);
-ok('second six tells the player the turn passed', r.events.some(e => e.type === 'bonus-used'));
+ok('the other player gets their own single turn', r.state.turn === 0 && r.state.players[1].pos === 6, r.state.turn);
 r = G.playTurn(r.state, 5);
-ok('five passes the turn', r.state.turn === 0);
-
-// رمية الزيادة اللي فيها 6 ومش قادرة تتحرك = الدور بيفوت
-s = G.createGame(); s.players[0].pos = 50;
-r = G.playTurn(s, 6);              // 50 -> 56 (ثعبان لـ 53) + رمية زيادة
-ok('bonus after a six', r.state.turn === 0 && r.state.bonus === true, r.state.turn);
-s2 = G.createGame(); s2.players[0].pos = 97; s2.bonus = true;
-r = G.playTurn(s2, 6);
-ok('bonus six that cannot move passes the turn', r.state.turn === 1, r.state.turn);
-
-// الدور الجديد بيبدأ من غير رمية زيادة
-s = G.createGame();
-r = G.playTurn(s, 6);
-r = G.playTurn(r.state, 6);        // الدور بقى للتاني
-r = G.playTurn(r.state, 6);        // التاني رمى 6
-ok('next player gets their own bonus', r.state.turn === 1 && r.state.bonus === true);
+ok('five passes the turn', r.state.turn === 1);
 
 // 6 مش قادرة تتحرك (تعدية 100) = الدور بيفوت ومفيش رمية كمان
 s = G.createGame(); s.players[0].pos = 97;
 r = G.playTurn(s, 6);
 ok('a six that cannot move passes the turn', r.state.turn === 1, r.state.turn);
 ok('no extra event for an unplayable six', !r.events.some(e => e.type === 'extra'));
+ok('no bonus/extra state fields left', r.state.bonus === undefined && r.state.sixes === undefined);
 
 s = G.createGame();
 const before = JSON.stringify(s);
