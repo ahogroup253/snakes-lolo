@@ -23,6 +23,19 @@ var Net = (function () {
     }
   };
 
+  // لو سوكيت السيرفر قطع (موبايل بينام أو الشبكة بتتقلب) بنحاول نرجع نفس الغرفة
+  function armReconnect(p) {
+    p.on('disconnected', function () {
+      if (p.destroyed) return;
+      let tries = 0;
+      const t = setInterval(function () {
+        if (p.destroyed || !p.disconnected) { clearInterval(t); return; }
+        if (++tries > 30) { clearInterval(t); return; }
+        try { p.reconnect(); } catch (e) {}
+      }, 2500);
+    });
+  }
+
   function cleanup() {
     try { if (conn) conn.close(); } catch (e) {}
     try { if (peer) peer.destroy(); } catch (e) {}
@@ -40,6 +53,7 @@ var Net = (function () {
       c.on('close', function () { cb.onClose(); });
       c.on('error', function (e) { cb.onError(e); });
     });
+    armReconnect(peer);
     peer.on('error', function (e) { cb.onError(e); });
   }
 
@@ -53,6 +67,7 @@ var Net = (function () {
       conn.on('close', function () { cb.onClose(); });
       conn.on('error', function (e) { cb.onError(e); });
     });
+    armReconnect(peer);
     peer.on('error', function (e) { cb.onError(e); });
   }
 

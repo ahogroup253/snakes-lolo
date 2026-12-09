@@ -4,7 +4,7 @@
   const G = window.SnakesGame;
   const $ = (id) => document.getElementById(id);
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-  const BUILD_VERSION = '1.3';
+  const BUILD_VERSION = '1.4';
   const CELL = 100 / G.SIZE;
 
   let mode = null;          // 'host' | 'guest' | 'local'
