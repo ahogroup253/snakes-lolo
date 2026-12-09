@@ -4,7 +4,7 @@
   const G = window.SnakesGame;
   const $ = (id) => document.getElementById(id);
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-  const BUILD_VERSION = '1.0';
+  const BUILD_VERSION = '1.1';
   const CELL = 100 / G.SIZE;
 
   let mode = null;          // 'host' | 'guest' | 'local'
@@ -192,24 +192,34 @@
     const y = (G.SIZE - 1 - rc.row) * cs + (cs - size) / 2 + off;
     w.style.width = size + 'px';
     w.style.height = size + 'px';
-    w.style.transition = dur ? 'transform ' + dur + 'ms cubic-bezier(.35,.1,.3,1)' : 'none';
+    w.style.transition = dur ? 'transform ' + dur + 'ms cubic-bezier(.42,.02,.32,1)' : 'none';
     w.style.transform = 'translate3d(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px,0)';
   }
 
-  function hop(pi) {
+  // مدة النقلة: 260ms للخانة (كانت ~112ms) عشان تقدر تتابع كل خطوة،
+  // وفي الحركات الطويلة بتقصر شوية عشان الدور ميبقاش بطيء.
+  const STEP_MS = 260;
+  const STEP_MIN_MS = 210;
+  function stepMs(steps) {
+    if (steps <= 4) return STEP_MS;
+    return Math.max(STEP_MIN_MS, STEP_MS - (steps - 4) * 14);
+  }
+
+  function hop(pi, dur) {
     const inner = pawnWraps[pi] && pawnWraps[pi].firstChild;
     if (inner && inner.animate) {
       inner.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.18)', offset: 0.5 }, { transform: 'scale(1)' }],
-        { duration: 150, easing: 'ease' });
+        { duration: Math.round(dur * 0.85), easing: 'ease-in-out' });
     }
   }
 
   async function stepTo(pi, from, to) {
+    const per = stepMs(to - from);
     for (let p = from + 1; p <= to; p++) {
-      place(pi, p, 105);
-      hop(pi);
+      place(pi, p, per);
+      hop(pi, per);
       sndStep();
-      await sleep(112);
+      await sleep(per + 10);
     }
   }
 

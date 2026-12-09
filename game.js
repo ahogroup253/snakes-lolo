@@ -25,6 +25,7 @@
       rolled: false,
       winner: null,
       sixes: 0,
+      bonus: false,
       lastEvent: null
     };
   }
@@ -33,7 +34,7 @@
     return {
       players: s.players.map(function (p) { return { pos: p.pos }; }),
       turn: s.turn, dice: s.dice, rolled: s.rolled, winner: s.winner,
-      sixes: s.sixes || 0, lastEvent: s.lastEvent || null
+      sixes: s.sixes || 0, bonus: !!s.bonus, lastEvent: s.lastEvent || null
     };
   }
 
@@ -74,13 +75,17 @@
       }
     }
 
-    // رمية كمان بـ 6 بس لو الحركة اتنفذت فعلاً (6 مش قادرة تتحرك = الدور بيفوت)
+    // رمية كمان واحدة بس في الدور: 6 بيدي رمية زيادة، لكن لو الرمية الزيادة
+    // طلع فيها 6 كمان مفيش رمية تالتة — الدور بيفوت للي بعده.
+    // و6 مش قادرة تتحرك (تعدية 100) = مفيش رمية كمان أصلاً.
     const moved = events.some(function (e) { return e.type === 'move'; });
-    const extra = d === 6 && moved && s.winner == null;
+    const extra = d === 6 && moved && s.winner == null && !s.bonus;
     if (extra) {
+      s.bonus = true;
       s.sixes = (s.sixes || 0) + 1;
       events.push({ type: 'extra', player: p });
     } else {
+      s.bonus = false;
       s.sixes = 0;
     }
     s.rolled = false;

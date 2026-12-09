@@ -61,10 +61,28 @@ ok('no play after a win', r.events[0].type === 'invalid');
 s = G.createGame();
 r = G.playTurn(s, 6);
 ok('six keeps turn (1)', r.state.turn === 0);
+ok('bonus roll is flagged', r.state.bonus === true);
 r = G.playTurn(r.state, 6);
-ok('six keeps turn (2)', r.state.turn === 0);
+ok('a second six passes the turn', r.state.turn === 1, r.state.turn);
+ok('no extra event on the second six', !r.events.some(e => e.type === 'extra'));
+ok('bonus flag cleared after the pass', r.state.bonus === false);
 r = G.playTurn(r.state, 5);
-ok('five passes the turn', r.state.turn === 1);
+ok('five passes the turn', r.state.turn === 0);
+
+// رمية الزيادة اللي فيها 6 ومش قادرة تتحرك = الدور بيفوت
+s = G.createGame(); s.players[0].pos = 50;
+r = G.playTurn(s, 6);              // 50 -> 56 (ثعبان لـ 53) + رمية زيادة
+ok('bonus after a six', r.state.turn === 0 && r.state.bonus === true, r.state.turn);
+s2 = G.createGame(); s2.players[0].pos = 97; s2.bonus = true;
+r = G.playTurn(s2, 6);
+ok('bonus six that cannot move passes the turn', r.state.turn === 1, r.state.turn);
+
+// الدور الجديد بيبدأ من غير رمية زيادة
+s = G.createGame();
+r = G.playTurn(s, 6);
+r = G.playTurn(r.state, 6);        // الدور بقى للتاني
+r = G.playTurn(r.state, 6);        // التاني رمى 6
+ok('next player gets their own bonus', r.state.turn === 1 && r.state.bonus === true);
 
 // 6 مش قادرة تتحرك (تعدية 100) = الدور بيفوت ومفيش رمية كمان
 s = G.createGame(); s.players[0].pos = 97;
