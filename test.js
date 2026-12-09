@@ -66,6 +66,7 @@ r = G.playTurn(r.state, 6);
 ok('a second six passes the turn', r.state.turn === 1, r.state.turn);
 ok('no extra event on the second six', !r.events.some(e => e.type === 'extra'));
 ok('bonus flag cleared after the pass', r.state.bonus === false);
+ok('second six tells the player the turn passed', r.events.some(e => e.type === 'bonus-used'));
 r = G.playTurn(r.state, 5);
 ok('five passes the turn', r.state.turn === 0);
 

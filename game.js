@@ -85,6 +85,10 @@
       s.sixes = (s.sixes || 0) + 1;
       events.push({ type: 'extra', player: p });
     } else {
+      // لو الرمية الزيادة نفسها 6: مفيش رمية تالتة، وبنقولها للاعب
+      if (d === 6 && moved && s.bonus && s.winner == null) {
+        events.push({ type: 'bonus-used', player: p });
+      }
       s.bonus = false;
       s.sixes = 0;
     }
