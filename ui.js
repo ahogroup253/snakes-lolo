@@ -102,31 +102,39 @@
     Object.keys(G.LADDERS).forEach((k) => {
       const a = cellPct(+k), b = cellPct(G.LADDERS[k]);
       const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1;
-      const nx = (-dy / len) * 1.1, ny = (dx / len) * 1.1;
-      svg.appendChild(svgEl('line', { x1: a.x + nx, y1: a.y + ny, x2: b.x + nx, y2: b.y + ny, class: 'rail' }));
-      svg.appendChild(svgEl('line', { x1: a.x - nx, y1: a.y - ny, x2: b.x - nx, y2: b.y - ny, class: 'rail' }));
-      const rungs = Math.max(3, Math.round(len / 4.5));
+      const nx = (-dy / len) * 0.85, ny = (dx / len) * 0.85;
+      const rungs = Math.max(3, Math.round(len / 3.2));
+      const halo = [], real = [];
+      halo.push(svgEl('line', { x1: a.x + nx, y1: a.y + ny, x2: b.x + nx, y2: b.y + ny, class: 'halo' }));
+      halo.push(svgEl('line', { x1: a.x - nx, y1: a.y - ny, x2: b.x - nx, y2: b.y - ny, class: 'halo' }));
+      real.push(svgEl('line', { x1: a.x + nx, y1: a.y + ny, x2: b.x + nx, y2: b.y + ny, class: 'rail' }));
+      real.push(svgEl('line', { x1: a.x - nx, y1: a.y - ny, x2: b.x - nx, y2: b.y - ny, class: 'rail' }));
       for (let i = 1; i < rungs; i++) {
         const t = i / rungs;
         const cx = a.x + dx * t, cy = a.y + dy * t;
-        svg.appendChild(svgEl('line', { x1: cx + nx, y1: cy + ny, x2: cx - nx, y2: cy - ny, class: 'rung' }));
+        halo.push(svgEl('line', { x1: cx + nx, y1: cy + ny, x2: cx - nx, y2: cy - ny, class: 'halo' }));
+        real.push(svgEl('line', { x1: cx + nx, y1: cy + ny, x2: cx - nx, y2: cy - ny, class: 'rung' }));
       }
+      halo.forEach((n) => svg.appendChild(n));
+      real.forEach((n) => svg.appendChild(n));
     });
     // التعبان
     Object.keys(G.SNAKES).forEach((k) => {
       const head = cellPct(+k), tail = cellPct(G.SNAKES[k]);
       const dx = tail.x - head.x, dy = tail.y - head.y, len = Math.hypot(dx, dy) || 1;
       const nx = -dy / len, ny = dx / len;
-      const amp = Math.min(10, Math.max(4, len / 4));
+      const amp = Math.min(4.5, Math.max(2, len / 9));
       const c1 = { x: head.x + dx * 0.33 + nx * amp, y: head.y + dy * 0.33 + ny * amp };
       const c2 = { x: head.x + dx * 0.66 - nx * amp, y: head.y + dy * 0.66 - ny * amp };
       const d = 'M ' + head.x + ' ' + head.y + ' C ' + c1.x + ' ' + c1.y + ', ' + c2.x + ' ' + c2.y + ', ' + tail.x + ' ' + tail.y;
+      svg.appendChild(svgEl('path', { d: d, class: 'snake-halo' }));
       svg.appendChild(svgEl('path', { d: d, class: 'snake-body' }));
-      svg.appendChild(svgEl('circle', { cx: head.x, cy: head.y, r: 1.9, fill: '#2f9e44' }));
-      svg.appendChild(svgEl('circle', { cx: head.x - 0.6, cy: head.y - 0.5, r: 0.5, class: 'snake-eye' }));
-      svg.appendChild(svgEl('circle', { cx: head.x + 0.6, cy: head.y - 0.5, r: 0.5, class: 'snake-eye' }));
-      svg.appendChild(svgEl('circle', { cx: head.x - 0.6, cy: head.y - 0.5, r: 0.22, class: 'snake-pupil' }));
-      svg.appendChild(svgEl('circle', { cx: head.x + 0.6, cy: head.y - 0.5, r: 0.22, class: 'snake-pupil' }));
+      svg.appendChild(svgEl('path', { d: d, class: 'snake-belly' }));
+      svg.appendChild(svgEl('circle', { cx: head.x, cy: head.y, r: 1.45, fill: '#2f9e44' }));
+      svg.appendChild(svgEl('circle', { cx: head.x - 0.45, cy: head.y - 0.4, r: 0.36, class: 'snake-eye' }));
+      svg.appendChild(svgEl('circle', { cx: head.x + 0.45, cy: head.y - 0.4, r: 0.36, class: 'snake-eye' }));
+      svg.appendChild(svgEl('circle', { cx: head.x - 0.45, cy: head.y - 0.4, r: 0.17, class: 'snake-pupil' }));
+      svg.appendChild(svgEl('circle', { cx: head.x + 0.45, cy: head.y - 0.4, r: 0.17, class: 'snake-pupil' }));
     });
     return svg;
   }

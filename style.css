@@ -108,11 +108,13 @@ body {
 .btn-ghost { background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.18); }
 
 .join-row { display: flex; gap: 8px; }
-.inp-code { flex: 1; letter-spacing: 6px; font-weight: 900; }
+.inp-code { flex: 1; letter-spacing: 6px; font-weight: 900; direction: ltr; unicode-bidi: isolate; }
 
 .msg { text-align: center; font-size: 13px; min-height: 18px; color: var(--gold2); }
 
 .room-code {
+  direction: ltr;
+  unicode-bidi: isolate;
   text-align: center;
   font-size: 42px;
   font-weight: 900;
@@ -205,10 +207,13 @@ body {
 .cell.finish { background: linear-gradient(160deg, #ffe9a8, var(--gold)); }
 
 .num {
-  font-size: min(2.6vw, 1.5vh);
-  font-weight: 700;
-  color: rgba(16, 28, 63, 0.55);
+  position: relative;
+  z-index: 3;
+  font-size: min(2.9vw, 1.6vh);
+  font-weight: 800;
+  color: rgba(16, 28, 63, 0.7);
   line-height: 1;
+  text-shadow: 0 0 3px rgba(255, 255, 255, 0.95), 0 0 2px rgba(255, 255, 255, 1);
 }
 .cell.finish .num { color: #5a4300; }
 
@@ -221,10 +226,12 @@ body {
   pointer-events: none;
   z-index: 2;
 }
-.rail { stroke: #b9812a; stroke-width: 1.1; stroke-linecap: round; }
-.rung { stroke: #d9a441; stroke-width: 0.85; stroke-linecap: round; }
-.snake { fill: none; stroke: #2f9e44; stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 0.1 0; }
-.snake-body { fill: none; stroke: #37b24d; stroke-width: 2.4; stroke-linecap: round; }
+.halo { stroke: rgba(255, 255, 255, 0.72); stroke-width: 1.5; stroke-linecap: round; }
+.rail { stroke: #b07c26; stroke-width: 0.8; stroke-linecap: round; opacity: 0.95; }
+.rung { stroke: #d9a441; stroke-width: 0.62; stroke-linecap: round; opacity: 0.95; }
+.snake-halo { fill: none; stroke: rgba(255, 255, 255, 0.6); stroke-width: 2.2; stroke-linecap: round; }
+.snake-body { fill: none; stroke: #37b24d; stroke-width: 1.55; stroke-linecap: round; opacity: 0.92; }
+.snake-belly { fill: none; stroke: #b2f2bb; stroke-width: 0.45; stroke-linecap: round; opacity: 0.75; }
 .snake-eye { fill: #fff; }
 .snake-pupil { fill: #14361c; }
 
